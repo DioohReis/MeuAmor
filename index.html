@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Uma experiencia interativa de Dia dos Namorados com voz, particulas WebGL e cenas em pixel art."
+    />
+    <title>Meu Amor</title>
+    <link rel="stylesheet" href="./styles.css?v=20260612-book-final-1" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./node_modules/three/build/three.module.js",
+          "three/addons/": "./node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app" class="app phase-gate">
+      <canvas id="three-canvas" aria-hidden="true"></canvas>
+      <div class="atmosphere" aria-hidden="true"></div>
+
+      <section id="voiceGate" class="gate" aria-labelledby="gateTitle">
+        <div class="gate-inner">
+          <canvas id="particleText" class="particle-text" aria-hidden="true"></canvas>
+          <h1 id="gateTitle" class="pixel-title">
+            <span>Fale eu te amo</span>
+            <span>e entre</span>
+          </h1>
+          <div class="moria-door-stage" aria-hidden="true">
+            <canvas id="moriaDoorGuide" class="moria-door-guide"></canvas>
+            <canvas id="moriaDoorCanvas" class="moria-door-canvas"></canvas>
+          </div>
+          <p class="gate-copy">
+            Tem uma porta aqui que abre com a frase certa, dita pela voz certa.
+          </p>
+
+          <div class="voice-panel" aria-live="polite">
+            <button id="speakButton" class="primary-action" type="button">
+              Falar agora
+            </button>
+            <p id="voiceStatus" class="voice-status">
+              Diga: "eu te amo"
+            </p>
+            <button id="setupToggle" class="text-action" type="button">
+              Configurar vozes
+            </button>
+            <button id="skipGate" class="ghost-action gate-fallback-action" type="button">
+              Abrir portal
+            </button>
+          </div>
+
+          <aside id="voiceSetup" class="voice-setup" hidden>
+            <div class="setup-copy">
+              <strong>Assinaturas locais</strong>
+              <span>
+                Grave a frase "eu te amo" uma vez com cada voz neste
+                dispositivo.
+              </span>
+            </div>
+            <div class="setup-actions">
+              <button id="enrollHis" class="secondary-action" type="button">
+                Gravar minha voz
+              </button>
+              <button id="enrollHers" class="secondary-action" type="button">
+                Gravar voz dela
+              </button>
+              <button id="clearVoices" class="ghost-action" type="button">
+                Limpar
+              </button>
+            </div>
+            <p id="setupStatus" class="setup-status"></p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="loadingScene" class="loading-scene" hidden>
+        <div class="loading-copy">
+          <p class="loading-kicker">Os dois ja estao a caminho</p>
+          <div class="loading-bar" aria-label="Carregando historia">
+            <span id="loadingFill"></span>
+          </div>
+          <p id="loadingPercent">0%</p>
+        </div>
+      </section>
+
+      <button id="soundToggle" class="sound-toggle" type="button" hidden>
+        Som ligado
+      </button>
+
+      <aside id="spotifyDock" class="spotify-dock" hidden>
+        <button id="spotifyToggle" class="spotify-toggle" type="button">
+          Spotify
+        </button>
+        <div class="spotify-panel">
+          <p>
+            <strong id="spotifyTitle">Músicas de fundo</strong>
+            <span id="spotifyDescription">Toque pelo Spotify.</span>
+          </p>
+          <iframe
+            id="spotifyFrame"
+            title="Player do Spotify"
+            loading="lazy"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          ></iframe>
+        </div>
+      </aside>
+
+      <nav id="storyRail" class="story-rail" aria-label="Capitulos" hidden>
+        <button class="rail-dot active" type="button" data-target="chapter-1">
+          <span>1</span>
+        </button>
+        <button class="rail-dot" type="button" data-target="chapter-2">
+          <span>2</span>
+        </button>
+        <button class="rail-dot" type="button" data-target="chapter-3">
+          <span>3</span>
+        </button>
+        <button class="rail-dot" type="button" data-target="chapter-4">
+          <span>4</span>
+        </button>
+        <button class="rail-dot" type="button" data-target="chapter-5">
+          <span>5</span>
+        </button>
+        <button class="rail-dot" type="button" data-target="chapter-6">
+          <span>6</span>
+        </button>
+        <button class="rail-dot" type="button" data-target="chapter-7">
+          <span>7</span>
+        </button>
+        <button class="rail-dot" type="button" data-target="chapter-8">
+          <span>8</span>
+        </button>
+      </nav>
+
+      <div id="story" class="story" hidden>
+        <section id="chapter-1" class="chapter chapter-open chapter-shopping chapter-shopping-memory">
+          <div class="shopping-memory" aria-labelledby="shoppingMemoryTitle">
+            <figure class="memory-frame memory-frame-photo memory-frame-left">
+              <img
+                src="./assets/photos/shopping-foto-02.webp"
+                alt="Selfie de vocês dois no shopping colocada no quadro da primeira lembrança."
+              />
+            </figure>
+
+            <article class="chapter-content shopping-copy">
+              <p class="eyebrow">Shopping</p>
+              <h2 id="shoppingMemoryTitle">Foi aqui que tudo começou</h2>
+              <p>
+                Foi aqui que tudo começou: um encontro em um shopping que eu nunca
+                tinha ido antes, mas nunca pensei que ele pudesse ser o meu lugar
+                favorito. Um banco, uma Zara e muita conversa. Era para ter sido um
+                rolê para a gente ouvir música e conversar, mas ambos nos esquecemos
+                do fone. Mesmo assim, eu coloquei umas músicas pelo alto-falante do
+                celular e a gente conseguiu ouvir algumas coisas.
+              </p>
+              <p class="memory-question">
+                <span aria-hidden="true">♥</span>
+                Que tal relembrar um pouco esse momento?
+              </p>
+            </article>
+
+            <figure class="memory-frame memory-frame-photo memory-frame-top">
+              <img
+                src="./assets/photos/shopping-foto-01.webp"
+                alt="Selfie de vocês dois no shopping, bem pertinho da primeira lembrança."
+              />
+            </figure>
+
+            <aside id="shoppingMusicPlayer" class="pixel-phone" aria-label="Celular com as músicas desse momento">
+              <div class="phone-screen">
+                <div class="album-art" aria-hidden="true">
+                  <span></span>
+                </div>
+                <div class="track-info">
+                  <strong>Caminhos<br />Lentos</strong>
+                  <span>Memórias</span>
+                  <i aria-hidden="true">♥</i>
+                </div>
+                <div class="track-progress" aria-hidden="true">
+                  <span class="time-start">1:20</span>
+                  <b><em></em></b>
+                  <span class="time-end">3:45</span>
+                </div>
+                <div class="track-controls" aria-hidden="true">
+                  <span>⌘</span>
+                  <span>◀</span>
+                  <button id="shoppingPlayButton" class="player-main-button" type="button" aria-label="Tocar clima do shopping">Ⅱ</button>
+                  <span>▶</span>
+                  <span>↻</span>
+                </div>
+                <div class="playlist" aria-label="Lista de músicas">
+                  <button class="playlist-row active" type="button" data-shopping-song="0">
+                    <span>▶ Música 01</span>
+                    <i aria-hidden="true"><b></b><b></b><b></b><b></b></i>
+                  </button>
+                  <button class="playlist-row" type="button" data-shopping-song="1">
+                    <span>Música 02</span>
+                    <small>3:12</small>
+                  </button>
+                  <button class="playlist-row" type="button" data-shopping-song="2">
+                    <span>Música 03</span>
+                    <small>4:01</small>
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="chapter-2" class="chapter chapter-cinema">
+          <div class="cinema-room" aria-hidden="true">
+            <div class="cinema-screen"></div>
+            <div class="cinema-floor"></div>
+            <div class="cinema-seat-row cinema-seat-row-back">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="cinema-seat-row cinema-seat-row-middle">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="cinema-seat-row cinema-seat-row-front">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="chapter-content cinema-story">
+            <div class="cinema-screen-copy">
+              <p class="eyebrow">Cinema</p>
+              <h2>Nosso segundo encontro foi no cinema</h2>
+              <p class="cinema-message">
+                Foram muitos filmes juntos, muitas memorias, muitos sustos, risadas e muito amor envolvido, ja que foram muitos filmes juntos desde que eu te conheci, e espero que esse numero so aumente, afinal nosso segundo encontro foi no cinema.
+              </p>
+            </div>
+            <div class="cinema-carousel-shell">
+              <div id="filmCarousel" class="film-carousel" aria-label="Carrossel com os filmes que marcaram a nossa historia"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="chapter-3" class="chapter chapter-atelier chapter-gallery">
+          <div class="gallery-room" aria-hidden="true">
+            <span class="gallery-column gallery-column-left"></span>
+            <span class="gallery-column gallery-column-right"></span>
+            <span class="gallery-bench"></span>
+          </div>
+          <div class="chapter-content gallery-story">
+            <p class="eyebrow">Galeria</p>
+            <h2>Minha maior arte é ela</h2>
+            <p class="gallery-intro">
+              Uma sala inteira em silêncio, luz dourada nas paredes e cada moldura
+              tentando fazer jus ao que nenhuma moldura consegue conter.
+            </p>
+            <div id="artGrid" class="art-grid"></div>
+          </div>
+        </section>
+
+        <section id="chapter-4" class="chapter chapter-beach">
+          <div class="chapter-content beach-story">
+            <p class="eyebrow">Praia</p>
+            <h2>Quando o ceu comemorou junto</h2>
+            <p class="beach-intro">
+              A praia fica como aquele lugar principal: mar, fogos, vento e a
+              sensacao de que ate o ceu resolveu fazer parte da memoria.
+            </p>
+            <div class="beach-memory-stage" aria-hidden="true">
+              <span class="beach-pixel-layer beach-sky"></span>
+              <span class="beach-pixel-layer beach-fireworks"></span>
+              <span class="beach-pixel-layer beach-sea"></span>
+              <span class="beach-pixel-layer beach-sand"></span>
+              <span class="beach-pixel-layer beach-couple"></span>
+              <span class="beach-pixel-layer beach-heart"></span>
+            </div>
+
+            <div class="places-museum">
+              <p class="eyebrow">Outros lugares</p>
+              <h3>Pequenos quadros do nosso mapa</h3>
+              <div id="songList" class="place-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="chapter-5" class="chapter chapter-final">
+          <div class="chapter-content adventure-story">
+            <p class="eyebrow">Aventura</p>
+            <h2>Você é minha maior aventura</h2>
+            <p class="adventure-letter">
+              Foram os melhores momentos com você, você é a minha maior
+              aventura e a minha historia favorita, tivemos e ainda vamos ter
+              memorias e momentos incriveis, você me deu vontade de viver
+              quando eu menos esperava, e me mostrou que a vida pode ser
+              engraçada, leve e divertida. EU TE AMO MUITO. Melhor coisa da
+              minha vida.
+            </p>
+            <div id="adventureGrid" class="adventure-grid"></div>
+          </div>
+        </section>
+
+        <section id="chapter-6" class="chapter chapter-shows">
+          <div class="chapter-content show-story">
+            <p class="eyebrow">Shows</p>
+            <h2>Rock, metal e você comigo</h2>
+            <p class="show-love-note">
+              Os melhores shows da minha vida só foram os melhores porque ela estava lá.
+            </p>
+
+            <div class="show-pixel-stage" aria-hidden="true">
+              <span class="show-light show-light-left"></span>
+              <span class="show-light show-light-center"></span>
+              <span class="show-light show-light-right"></span>
+              <span class="show-equalizer"></span>
+              <span class="show-amp show-amp-left"></span>
+              <span class="show-amp show-amp-right"></span>
+              <span class="show-drums"></span>
+              <span class="show-mic"></span>
+              <span class="show-stage-floor"></span>
+              <span class="show-crowd show-crowd-back"></span>
+              <span class="show-crowd show-crowd-front"></span>
+            </div>
+
+            <div id="showGrid" class="show-grid"></div>
+          </div>
+        </section>
+
+        <section id="chapter-7" class="chapter chapter-epic">
+          <div id="epicVoyage" class="epic-voyage">
+            <div class="epic-sticky">
+              <div class="epic-ocean" aria-label="Mapa musical da viagem de Odisseu até Penélope">
+                <span class="epic-current epic-current-a"></span>
+                <span class="epic-current epic-current-b"></span>
+                <span class="epic-current epic-current-c"></span>
+                <span class="epic-star-map"></span>
+                <span class="epic-route"></span>
+
+                <a class="epic-now-playing" href="https://www.youtube.com/watch?v=x3KOt-3T73c" target="_blank" rel="noopener">
+                  <span>tocando na jornada</span>
+                  <strong>Full Speed Ahead</strong>
+                  <em>Troy Saga</em>
+                </a>
+
+                <div class="epic-threat epic-threat-cyclops" data-epic-step="0">
+                  <i></i>
+                  <b>Polyphemus</b>
+                  <small>Cyclops Saga · Open Arms</small>
+                </div>
+                <div class="epic-threat epic-threat-poseidon" data-epic-step="2">
+                  <i></i>
+                  <b>Poseidon</b>
+                  <small>Ocean Saga · Ruthlessness</small>
+                </div>
+                <div class="epic-threat epic-threat-circe" data-epic-step="1">
+                  <i></i>
+                  <b>Circe</b>
+                  <small>Circe Saga · Puppeteer</small>
+                </div>
+                <div class="epic-threat epic-threat-sirens" data-epic-step="3">
+                  <i></i>
+                  <b>Sirens</b>
+                  <small>Thunder Saga · Suffering</small>
+                </div>
+                <div class="epic-threat epic-threat-scylla" data-epic-step="3">
+                  <i></i>
+                  <b>Scylla</b>
+                  <small>Thunder Saga · Scylla</small>
+                </div>
+                <div class="epic-threat epic-threat-charybdis" data-epic-step="4">
+                  <i></i>
+                  <b>Charybdis</b>
+                  <small>Vengeance Saga · Charybdis</small>
+                </div>
+
+                <div class="epic-relic epic-relic-athena" data-epic-step="1">
+                  <i></i>
+                  <b>Athena</b>
+                  <small>Warrior of the Mind</small>
+                </div>
+                <div class="epic-relic epic-relic-aeolus" data-epic-step="4">
+                  <i></i>
+                  <b>Éolo</b>
+                  <small>Vengeance Saga · Dangerous</small>
+                </div>
+                <div class="epic-relic epic-relic-hermes" data-epic-step="4">
+                  <i></i>
+                  <b>Hermes</b>
+                  <small>Vengeance Saga · Dangerous</small>
+                </div>
+                <div class="epic-relic epic-relic-bow" data-epic-step="4">
+                  <i></i>
+                  <b>O desafio</b>
+                  <small>Ithaca Saga · The Challenge</small>
+                </div>
+
+                <div class="greek-ship" aria-label="Barco grego antigo navegando para Penélope">
+                  <span class="ship-sail"></span>
+                  <span class="ship-mast"></span>
+                  <span class="ship-hull"></span>
+                  <span class="ship-oars"></span>
+                  <span class="ship-wake"></span>
+                </div>
+
+                <div class="ithaca-island">
+                  <span class="island-sun"></span>
+                  <span class="island-temple"></span>
+                  <span class="island-shore"></span>
+                  <figure class="penelope-frame">
+                    <img
+                      src="./assets/gallery/obra-07.jpg"
+                      alt="Ela sorrindo com uma bebida, a Penélope desta jornada."
+                    />
+                    <figcaption>Minha Penélope</figcaption>
+                  </figure>
+                  <strong class="ithaca-final-line">Só para voltar para casa</strong>
+                </div>
+              </div>
+
+              <article class="epic-copy">
+                <p class="eyebrow">EPIC: The Musical</p>
+                <h2>Odisseu voltando para Penélope</h2>
+                <div class="epic-text-stack">
+                  <section class="epic-step is-active" data-song="Full Speed Ahead" data-saga="Troy Saga" data-song-url="https://www.youtube.com/watch?v=x3KOt-3T73c">
+                    <small>Troy Saga · Full Speed Ahead</small>
+                    <a class="epic-song-link" href="https://www.youtube.com/watch?v=x3KOt-3T73c" target="_blank" rel="noopener">♫ Ouvir Full Speed Ahead</a>
+                    <p>
+                      Eu naveguei por muito tempo para enfim te encontrar. Foram anos
+                      da minha vida navegando sem rumo e sem propósito, até encontrar
+                      você.
+                    </p>
+                  </section>
+                  <section class="epic-step" data-song="Warrior of the Mind" data-saga="Troy Saga" data-song-url="https://www.youtube.com/watch?v=oB8lqgO9e24">
+                    <small>Troy Saga · Warrior of the Mind</small>
+                    <a class="epic-song-link" href="https://www.youtube.com/watch?v=oB8lqgO9e24" target="_blank" rel="noopener">♫ Ouvir Warrior of the Mind</a>
+                    <p>
+                      Você deu sentido a tudo aquilo que eu ignorava ou fingia não ver.
+                      Você me fez querer enfrentar os maiores desafios.
+                    </p>
+                  </section>
+                  <section class="epic-step" data-song="Ruthlessness" data-saga="Ocean Saga" data-song-url="https://www.youtube.com/watch?v=3dzBlSeCJNg">
+                    <small>Ocean Saga · Ruthlessness</small>
+                    <a class="epic-song-link" href="https://www.youtube.com/watch?v=3dzBlSeCJNg" target="_blank" rel="noopener">♫ Ouvir Ruthlessness</a>
+                    <p>
+                      Porque o jeito que me olha é algo muito único, como se eu pudesse
+                      tudo. E no final eu posso mesmo.
+                    </p>
+                  </section>
+                  <section class="epic-step" data-song="Monster" data-saga="Underworld Saga" data-song-url="https://www.youtube.com/watch?v=4Q0Un9PQ0wk">
+                    <small>Underworld Saga · Monster</small>
+                    <a class="epic-song-link" href="https://www.youtube.com/watch?v=4Q0Un9PQ0wk" target="_blank" rel="noopener">♫ Ouvir Monster</a>
+                    <p>
+                      Você é a minha força e a minha vontade de atravessar um mar
+                      gigantesco cheio de desafios, monstros e deuses.
+                    </p>
+                  </section>
+                  <section class="epic-step epic-homecoming" data-song="Would You Fall in Love with Me Again" data-saga="Ithaca Saga" data-song-url="https://www.youtube.com/watch?v=rF5tJ8xuaIc">
+                    <small>Ithaca Saga · Would You Fall in Love with Me Again</small>
+                    <a class="epic-song-link" href="https://www.youtube.com/watch?v=rF5tJ8xuaIc" target="_blank" rel="noopener">♫ Ouvir Would You Fall in Love with Me Again</a>
+                    <p>
+                      Depois de cada tempestade, cada voz no escuro e cada desafio,
+                      tudo que eu queria era chegar onde você está.
+                    </p>
+                    <strong>Só para voltar para casa</strong>
+                  </section>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="chapter-8" class="chapter chapter-book-final">
+          <div class="chapter-content book-story">
+            <div class="adventure-book" aria-live="polite">
+              <span class="book-glow" aria-hidden="true"></span>
+              <span class="book-spine" aria-hidden="true"></span>
+
+              <div class="book-cover-front" aria-hidden="true">
+                <span>Nosso livro</span>
+                <strong>Livro de aventuras</strong>
+                <em>abra a última página</em>
+              </div>
+
+              <div class="book-pages">
+                <div class="book-page book-page-left">
+                  <p class="eyebrow">Nosso livro</p>
+                  <h2>Quer continuar fazendo parte das nossas aventuras comigo para todo o sempre?</h2>
+                  <p class="book-copy">
+                    Cada página ficou mais bonita porque você estava nela. A próxima
+                    aventura só precisa de uma resposta.
+                  </p>
+                </div>
+
+                <div class="book-page book-page-right">
+                  <p class="book-choice-title">Escolha sua próxima missão:</p>
+                  <div class="book-actions" aria-label="Escolha da próxima aventura">
+                    <button id="adventureYes" class="book-choice book-choice-yes" type="button">
+                      Sim
+                    </button>
+                    <button id="adventureNo" class="book-choice book-choice-no" type="button">
+                      Não
+                    </button>
+                  </div>
+                  <small class="book-hint">Cuidado: o “não” é um inimigo fugindo do mapa.</small>
+                </div>
+              </div>
+
+              <div class="heart-stage" aria-hidden="true">
+                <canvas id="heartParticles" class="heart-particles"></canvas>
+                <div class="pixel-life-heart" aria-hidden="true">
+                  <span></span>
+                </div>
+                <p>Obrigado por me escolher. Eu te amo mais que os céus e a terra.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <p id="catCaption" class="cat-caption" hidden>
+        Eles ficam por perto.
+      </p>
+    </div>
+
+    <script type="module" src="./js/app.js?v=20260612-book-final-1"></script>
+  </body>
+</html>
